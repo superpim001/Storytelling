@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>The Pressing — Dune Lore for Jose</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#17100c;color:#f3e7d3;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;padding:20px 18px 150px}
+h1{font-size:44px;line-height:.95;margin:6px 0;letter-spacing:-.03em}.k{color:#e33;font-weight:800;letter-spacing:.18em;font-size:12px}
+.sub{color:#cbb99d}.card{background:linear-gradient(160deg,#2a1c12,#1d130d);border:1px solid #ffffff22;border-radius:24px;padding:18px;margin:16px 0;box-shadow:0 20px 50px #0008}
+.record{width:210px;height:210px;border-radius:50%;margin:14px auto;background:repeating-radial-gradient(circle,#111 0 3px,#1c1c1c 3px 6px);display:grid;place-items:center;box-shadow:0 24px 60px #000}
+.record.spin{animation:spin 4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.label{width:92px;height:92px;border-radius:50%;background:#c1121f;display:grid;place-items:center;text-align:center;font-weight:900;font-size:13px;padding:8px}
+button{border:0;border-radius:999px;padding:12px 16px;font-weight:800;background:#f3e7d3;color:#17100c}button.red{background:#e01e26;color:white}button.ghost{background:#ffffff18;color:#f3e7d3}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1}
+.wave{display:flex;gap:3px;align-items:center;height:54px;margin:14px 0}.wave i{flex:1;background:#8a6f4d;border-radius:3px;min-height:6px}.wave i.on{background:#e01e26}.wave i.tick{background:#f3e7d3}
+input[type=range]{width:100%;accent-color:#e01e26}.speed button{padding:8px 11px}.speed button.on{background:#e01e26;color:#fff}
+.dock{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));background:#241811ee;backdrop-filter:blur(18px);border:1px solid #ffffff2a;border-radius:28px;display:grid;grid-template-columns:repeat(4,1fr);padding:8px;z-index:9}
+.dock button{background:transparent;color:#cbb99d;border-radius:20px;padding:10px 4px;font-size:13px}.dock button.on{background:#e01e26;color:white}
+.view{display:none}.view.on{display:block}.page{background:#f6ecd9;color:#20150d;border-radius:8px 18px 18px 8px;min-height:430px;padding:26px;box-shadow:inset 12px 0 24px #0002,0 20px 40px #0008;transition:transform .35s}
+.page.flip{transform:perspective(900px) rotateY(-14deg)}small{color:#a68f6d}
+</style></head><body>
+<div class="k">PRESSED FOR JOSE — ONE COPY · SAFARI EDITION</div>
+<section id="home" class="view on"><h1>The<br>Pressing</h1><p class="sub">Season 0 · Before Paul. Play it, lock the phone, scroll your life. Audio keeps going in Safari.</p>
+<div class="card"><div class="record" id="rec"><div class="label">SIDE A<br>33⅓</div></div><h2 id="title">The Machines</h2><p class="sub" id="meta">JSL·001 · 57:41</p>
+<div class="wave" id="wave"></div><input id="seek" type="range" min="0" max="1000" value="0">
+<div class="row"><span id="cur">0:00</span><span class="grow"></span><span id="dur">--:--</span></div>
+<div class="row" style="justify-content:center;margin:14px 0"><button class="ghost" onclick="skip(-15)">−15</button><button class="red" id="play" onclick="toggle()" style="font-size:20px;padding:16px 28px">▶ Play</button><button class="ghost" onclick="skip(15)">+15</button></div>
+<div class="row speed" id="speeds"></div></div></section>
+
+<section id="library" class="view"><h1>Library</h1>
+<div class="card"><h2>Vol. 1 · The Machines</h2><p class="sub">JSL·001 · Season 0 Episode 1 · 57:41 + manga</p><div class="row"><button class="red" onclick="load(0,true)">Listen</button><button onclick="openBook(0)">Flip book</button><a href="https://muse.ai/files/1396163210247116/1642448650903375/j32tdq73i1glgghyd3ej30aa/dune-season0-episode01-hour-audio.mp3"><button class="ghost">MP3</button></a></div></div>
+<div class="card"><h2>Vol. 2 · The Spark</h2><p class="sub">JSL·002 · Season 0 Episode 2 · 59:19 + manga</p><div class="row"><button class="red" onclick="load(1,true)">Listen</button><button onclick="openBook(1)">Flip book</button><a href="https://muse.ai/files/1396163210247116/2953431631690907/4wcc9vqu3dpqdlc21uvr0g4w/dune-season0-episode02-hour-audio.mp3"><button class="ghost">MP3</button></a></div></div>
+<div class="card"><h2>Next · The Sisterhood</h2><p class="sub">Raquella, Valya, Tula. Coming next.</p></div></section>
+
+<section id="now" class="view"><h1>Now Playing</h1><div class="card"><h2 id="nowTitle">The Machines</h2><p class="sub">Your place saves on this phone every 3 seconds. Flipping pages never touches the voice.</p><div class="row"><button class="red" onclick="toggle()">Play / Pause</button><button onclick="openBook(cur)">Open book</button></div></div>
+<div class="card" id="bookCard" style="display:none"><div class="page" id="page"></div><div class="row" style="margin-top:14px"><button onclick="flip(-1)">← Prev</button><span class="grow" id="pageMeta"></span><button onclick="flip(1)">Next →</button></div></div></section>
+
+<section id="settings" class="view"><h1>Settings</h1><div class="card"><h2>Locked phone</h2><p class="sub">Keep this tab in Safari, press play, then lock or switch apps. Use lock-screen controls. Add to Home Screen from Share for an app icon.</p><p class="sub">Audio links expire Dec 28, 2026. Ask Kirby to repress after that.</p></div>
+<div class="card"><h2>Speed</h2><div class="row speed" id="speeds2"></div></div></section>
+
+<audio id="audio" preload="metadata" playsinline></audio>
+<nav class="dock"><button data-v="home" class="on">⌂<br>Home</button><button data-v="library">▦<br>Library</button><button data-v="now">◉<br>Now Playing</button><button data-v="settings">⚙<br>Settings</button></nav>
+<script>
+const EPS=[
+{title:"The Machines",meta:"JSL·001 · 57:41",src:"https://muse.ai/files/1396163210247116/1642448650903375/j32tdq73i1glgghyd3ej30aa/dune-season0-episode01-hour-audio.mp3",pages:["Golden age complacency. Humanity hands its thinking to machines.","The Titans. Cymeks. Omnius wakes.","Synchronized Worlds. Erasmus studies the human animal.","Serena Butler. Vorian Atreides begins to doubt.","Xavier Harkonnen. Brotherhood across the line.","The Spark is coming."]},
+{title:"The Spark",meta:"JSL·002 · 59:19",src:"https://muse.ai/files/1396163210247116/2953431631690907/4wcc9vqu3dpqdlc21uvr0g4w/dune-season0-episode02-hour-audio.mp3",pages:["Manion. Warmth, then silence.","Serena becomes a martyr. Iblis Ginjo fans the flame.","The Butlerian Jihad ignites.","Vorian carries the burden. Xavier falls.","Corrin. Omnius falls. Faykan becomes Corrino.","The ban. Mentats. Guild. Rossak. Raquella waits."]}];
+const A=document.getElementById('audio');let cur=+localStorage.pressingEp||0,page=+localStorage.pressingPage||0,speed=+localStorage.pressingSpeed||1;
+const fmt=s=>isNaN(s)?"--:--":Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+for(let i=0;i<48;i++){let b=document.createElement('i');b.style.height=(10+Math.abs(Math.sin(i*1.7))*42)+"px";if(i%8==0)b.className='tick';wave.appendChild(b)}
+[0.75,1,1.2,1.5,2].forEach(s=>{[speeds,speeds2].forEach(box=>{let b=document.createElement('button');b.textContent=s+"×";b.dataset.s=s;b.onclick=()=>setSpeed(s);box.appendChild(b)})});
+function setSpeed(s){speed=s;A.playbackRate=s;localStorage.pressingSpeed=s;document.querySelectorAll('.speed button').forEach(b=>b.classList.toggle('on',+b.dataset.s==s))}
+function load(i,play){cur=i;localStorage.pressingEp=i;title.textContent=nowTitle.textContent=EPS[i].title;meta.textContent=EPS[i].meta;
+ if(!A.src.includes(EPS[i].src.split('/').slice(-2)[0])){A.src=EPS[i].src;A.currentTime=+localStorage['pressingPos'+i]||0}
+ A.playbackRate=speed;setSpeed(speed);media();if(play){show('now');A.play()}}
+function toggle(){A.paused?A.play():A.pause()}
+function skip(s){A.currentTime=Math.max(0,A.currentTime+s)}
+seek.oninput=()=>{if(A.duration)A.currentTime=A.duration*seek.value/1000};
+A.ontimeupdate=()=>{curEl();if(A.duration){seek.value=A.currentTime/A.duration*1000;[...wave.children].forEach((b,i)=>b.classList.toggle('on',i/48<A.currentTime/A.duration))}};
+function curEl(){document.getElementById('cur').textContent=fmt(A.currentTime);dur.textContent=fmt(A.duration)}
+A.onloadedmetadata=curEl;A.onplay=()=>{play.textContent="❚❚ Pause";rec.classList.add('spin');media()};
+A.onpause=()=>{play.textContent="▶ Play";rec.classList.remove('spin');save()};
+function save(){localStorage['pressingPos'+cur]=A.currentTime;localStorage.pressingEp=cur}
+setInterval(()=>{if(!A.paused)save()},3000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+function media(){if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:EPS[cur].title,artist:"Kirby for Jose",album:"Dune Lore Season 0 — The Pressing"});
+navigator.mediaSession.setActionHandler('play',()=>A.play());navigator.mediaSession.setActionHandler('pause',()=>A.pause());
+navigator.mediaSession.setActionHandler('seekbackward',()=>skip(-15));navigator.mediaSession.setActionHandler('seekforward',()=>skip(15));
+try{navigator.mediaSession.setPositionState({duration:A.duration||3600,position:A.currentTime||0,playbackRate:speed})}catch(e){}}}
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==v));document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));scrollTo(0,0)}
+document.querySelectorAll('.dock button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+function openBook(i){cur=i;show('now');bookCard.style.display='block';renderPage()}
+function renderPage(){page=Math.max(0,Math.min(EPS[cur].pages.length-1,page));localStorage.pressingPage=page;
+document.getElementById('page').innerHTML="<small>"+EPS[cur].title+" · manga booklet</small><h2>Page "+(page+1)+"</h2><p style='font-size:22px;line-height:1.5'>"+EPS[cur].pages[page]+"</p><p>Flip at your pace. The voice stays where it is.</p>";
+pageMeta.textContent="Page "+(page+1)+"/"+EPS[cur].pages.length+" · your pace"}
+function flip(d){let p=document.getElementById('page');p.classList.add('flip');setTimeout(()=>{page+=d;renderPage();p.classList.remove('flip')},180)}
+load(cur,false);
+</script></body></html>
